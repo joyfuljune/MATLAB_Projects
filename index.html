@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(40px,4.4vw,60px) clamp(22px,2.6vw,36px);padding-block:clamp(30px,4vw,52px) 96px}
 @media(max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
-.work{display:flex;flex-direction:column}
+.work[hidden]{display:none} .work{display:flex;flex-direction:column}
 .screen{position:relative;aspect-ratio:3/2;background:var(--screen);overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
 .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:transform .35s ease}
 .screen::after{content:"";position:absolute;left:12px;bottom:12px;width:0;height:0;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent rgba(255,255,255,.85);filter:drop-shadow(0 0 3px rgba(0,0,0,.6));transition:opacity .2s}
@@ -45,7 +45,7 @@ h2{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","
 </style></head><body><header class="mast gut"><div class="wrap">
 <h1>MATLAB实践项目</h1>
 </div></header>
-<nav class="index gut" aria-label="按类别筛选"><div class="wrap"><button type="button" class="tab" data-cat="all" aria-pressed="true">全部<span>26</span></button><button type="button" class="tab" data-cat="游戏" aria-pressed="false">游戏<span>17</span></button><button type="button" class="tab" data-cat="声音" aria-pressed="false">声音与音乐<span>3</span></button><button type="button" class="tab" data-cat="模拟" aria-pressed="false">物理模拟<span>4</span></button><button type="button" class="tab" data-cat="图形" aria-pressed="false">图形<span>2</span></button><button type="button" class="tab" data-cat="图像" aria-pressed="false">图像<span>1</span></button></div></nav>
+<nav class="index gut" aria-label="按类别筛选"><div class="wrap"><button type="button" class="tab" data-cat="all" aria-pressed="true">全部<span>26</span></button><button type="button" class="tab" data-cat="游戏" aria-pressed="false">游戏<span>17</span></button><button type="button" class="tab" data-cat="声音" aria-pressed="false">声音与音乐<span>3</span></button><button type="button" class="tab" data-cat="模拟" aria-pressed="false">物理模拟<span>4</span></button><button type="button" class="tab" data-cat="图形" aria-pressed="false">图形<span>2</span></button><button type="button" class="tab" data-cat="图像" aria-pressed="false">图像<span>1</span></button></div></nav><div class="gut"><div class="wrap" style="padding:12px 0"><label>找项目　<input id="query" type="search" style="font:inherit;padding:8px;width:min(62vw,380px)" placeholder="编号、名称、操作、界面…"></label>　<output id="hits" aria-live="polite"></output></div></div>
 <main class="gut"><div class="wrap grid">
 <article class="work" data-tags="游戏 轨迹"><div class="screen"><img src="media/01.jpg" alt="AstroVolley 太空投送的运行画面" loading="lazy" decoding="async" data-gif="media/01.gif"></div><div class="cap"><span class="no">01</span><h2>AstroVolley 太空投送</h2></div><p class="desc">这是一款在太空中投递货物的游戏：玩家调整发射角度和速度，把货物抛给另一艘飞船。货物飞行时会被附近星球的引力拉偏，必须预先估计弯曲的轨迹才能命中。</p><dl class="meta"><dt>操作</dt><dd>拖动两侧的滑块设定发射角度和速度，再点击发射按钮。</dd><dt>代码</dt><dd>约 832 行，App Designer</dd><dt>界面</dt><dd>英文</dd></dl></article>
 <article class="work" data-tags="游戏"><div class="screen"><img src="media/02.jpg" alt="MathWords 猜词的运行画面" loading="lazy" decoding="async" data-gif="media/02.gif"></div><div class="cap"><span class="no">02</span><h2>MathWords 猜词</h2></div><p class="desc">这是一款猜英文单词的游戏，答案都是 MATLAB 中由五个字母组成的命令名。每猜一次，格子会用绿、黄、灰三种颜色提示哪些字母猜对了、位置是否正确，六次之内猜中即获胜。</p><dl class="meta"><dt>操作</dt><dd>点击屏幕上的字母键拼出单词，再点击回车键提交。</dd><dt>代码</dt><dd>约 595 行，代码写的 uifigure</dd><dt>界面</dt><dd>英文</dd></dl></article>
@@ -102,6 +102,15 @@ h2{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","
       if (!was) play(w);
     });
   });
+  const query=document.getElementById('query');
+  function filterCards(){
+    const cat=tabs.find(t=>t.getAttribute('aria-pressed')==='true').dataset.cat;
+    const parts=query.value.toLowerCase().trim().split(/\s+/);
+    works.forEach(w=>{const str=(w.dataset.tags+' '+w.textContent).toLowerCase();
+    w.hidden=!(cat==='all'||w.dataset.tags.split(' ').includes(cat))||!parts.every(p=>str.includes(p)); if(w.hidden)stop(w)});
+    document.getElementById('hits').textContent=works.filter(w=>!w.hidden).length+' / 26';
+  }
+  query.oninput=filterCards;filterCards();
   const warm = new IntersectionObserver((list) => {
     list.forEach((en) => {
       if (!en.isIntersecting) return;
@@ -114,7 +123,7 @@ h2{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","
   tabs.forEach((b) => b.addEventListener('click', () => {
     const cat = b.dataset.cat;
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
-    works.forEach((w) => { w.hidden = !(cat === 'all' || w.dataset.tags.split(' ').includes(cat)); });
+    filterCards();
   }));
 }
 </script></body></html>
